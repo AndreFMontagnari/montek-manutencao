@@ -14,7 +14,9 @@ const seed = {
   corretivas: [],
   pagamentos: [],
   usuarios: [
-    { id: uid(), nome: "Administrador", email: "admin@montek.local", senha: "admin123", perfil: "Administrador" }
+    { id: uid(), nome: "Administrador", email: "admin@montek.local", senha: "admin123", perfil: "Administrador" },
+    { id: uid(), nome: "Técnico", email: "tecnico@montek.local", senha: "tecnico123", perfil: "Técnico" },
+    { id: uid(), nome: "Cliente Leitura", email: "cliente@montek.local", senha: "cliente123", perfil: "Cliente" }
   ]
 };
 
@@ -28,6 +30,11 @@ function load() {
   if (!data.usuarios?.length) {
     data.usuarios = structuredClone(seed.usuarios);
   }
+  seed.usuarios.forEach(defaultUser => {
+    if (!data.usuarios.some(user => user.email === defaultUser.email)) {
+      data.usuarios.push(structuredClone(defaultUser));
+    }
+  });
   return data;
 }
 
@@ -37,7 +44,26 @@ function save() {
 
 function applyLoginState() {
   const logged = sessionStorage.getItem("montek-session") === "ok";
+  const user = currentUser();
+  const readOnly = isReadOnly();
   document.getElementById("login-screen").classList.toggle("hidden", logged);
+  document.body.classList.toggle("read-only", logged && readOnly);
+  document.querySelectorAll(".form-panel").forEach(panel => panel.hidden = logged && readOnly);
+  document.querySelectorAll("[data-admin-only]").forEach(item => item.hidden = logged && user?.perfil !== "Administrador");
+  document.querySelectorAll("[data-write-action]").forEach(item => item.hidden = logged && readOnly);
+  if (logged && readOnly && document.getElementById("usuarios").classList.contains("active")) {
+    showView("dashboard", true);
+  }
+  renderAll();
+}
+
+function currentUser() {
+  const email = sessionStorage.getItem("montek-user-email");
+  return db.usuarios.find(user => user.email === email) || null;
+}
+
+function isReadOnly() {
+  return currentUser()?.perfil === "Cliente";
 }
 
 function toast(message) {
@@ -125,6 +151,7 @@ function statusClass(status) {
 }
 
 function actionButtons(collection, formId, id) {
+  if (isReadOnly()) return `<span class="muted">Somente leitura</span>`;
   return `<div class="row-actions"><button class="mini-button" data-edit="${collection}:${formId}:${id}" title="Editar">✎</button><button class="mini-button delete" data-delete="${collection}:${id}" title="Excluir">×</button></div>`;
 }
 
@@ -259,6 +286,7 @@ function setupForms() {
       return;
     }
     sessionStorage.setItem("montek-session", "ok");
+    sessionStorage.setItem("montek-user-email", user.email);
     applyLoginState();
     toast(`Bem-vindo, ${user.nome}.`);
   });
@@ -346,6 +374,10 @@ function setupActions() {
   document.addEventListener("click", event => {
     const edit = event.target.closest("[data-edit]")?.dataset.edit;
     const del = event.target.closest("[data-delete]")?.dataset.delete;
+    if (isReadOnly() && (edit || del)) {
+      toast("Acesso somente leitura.");
+      return;
+    }
     if (edit) {
       const [collection, formId, id] = edit.split(":");
       fillForm(formId, collection, id);
@@ -387,6 +419,7 @@ function setupActions() {
   });
   document.getElementById("logout-btn").addEventListener("click", () => {
     sessionStorage.removeItem("montek-session");
+    sessionStorage.removeItem("montek-user-email");
     applyLoginState();
   });
   document.getElementById("install-app-btn").addEventListener("click", async () => {

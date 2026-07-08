@@ -149,6 +149,12 @@ h2 { font-size: 18px; margin-bottom: 0; }
 
 .view { display: none; }
 .view.active { display: grid; gap: 18px; }
+body.read-only .row-actions {
+  justify-content: flex-start;
+}
+body.read-only .nav-item[data-admin-only] {
+  display: none;
+}
 
 .metrics {
   display: grid;
