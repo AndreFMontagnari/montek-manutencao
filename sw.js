@@ -1,9 +1,9 @@
-const cacheName = "montek-manutencao-v5";
+const cacheName = "montek-manutencao-v6";
 const appShell = [
   "./",
   "./index.html",
-  "./styles.css?v=5",
-  "./app.js?v=5",
+  "./styles.css?v=6",
+  "./app.js?v=6",
   "./manifest.webmanifest",
   "./icons/icon.svg",
   "./icons/icon-192.png",

@@ -12,7 +12,7 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icons/icon-192.png" />
-    <link rel="stylesheet" href="styles.css?v=5" />
+    <link rel="stylesheet" href="styles.css?v=6" />
   </head>
   <body>
     <section class="login-screen" id="login-screen">
@@ -25,7 +25,12 @@
           </div>
         </div>
         <label>E-mail<input name="email" type="email" value="admin@montek.local" required /></label>
-        <label>Senha<input name="senha" type="password" value="admin123" required /></label>
+        <label>Senha
+          <span class="password-field">
+            <input id="login-password" name="senha" type="password" value="admin123" required />
+            <button id="toggle-login-password" type="button" title="Mostrar senha">Ver</button>
+          </span>
+        </label>
         <button class="primary-action" type="submit">Entrar</button>
         <p class="muted">Acesso inicial: admin@montek.local / admin123</p>
       </form>
@@ -297,6 +302,6 @@
     </div>
 
     <div id="toast" role="status"></div>
-    <script src="app.js?v=5"></script>
+    <script src="app.js?v=6"></script>
   </body>
 </html>

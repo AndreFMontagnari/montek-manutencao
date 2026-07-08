@@ -37,10 +37,13 @@ function load() {
   });
   const defaultClient = data.clientes?.[0];
   data.usuarios.forEach(user => {
+    user.email = (user.email || "").trim().toLowerCase();
+    user.senha = (user.senha || "").trim();
     if (user.perfil === "Cliente" && !user.clienteId && defaultClient) {
       user.clienteId = defaultClient.id;
     }
   });
+  localStorage.setItem(storageKey, JSON.stringify(data));
   return data;
 }
 
@@ -354,10 +357,21 @@ function renderAll() {
 }
 
 function setupForms() {
+  document.getElementById("toggle-login-password").addEventListener("click", () => {
+    const field = document.getElementById("login-password");
+    const button = document.getElementById("toggle-login-password");
+    const showing = field.type === "text";
+    field.type = showing ? "password" : "text";
+    button.textContent = showing ? "Ver" : "Ocultar";
+    button.title = showing ? "Mostrar senha" : "Ocultar senha";
+  });
+
   document.getElementById("login-form").addEventListener("submit", event => {
     event.preventDefault();
     const data = formToObject(event.target);
-    const user = db.usuarios.find(item => item.email === data.email && item.senha === data.senha);
+    const email = (data.email || "").trim().toLowerCase();
+    const senha = (data.senha || "").trim();
+    const user = db.usuarios.find(item => (item.email || "").trim().toLowerCase() === email && (item.senha || "").trim() === senha);
     if (!user) {
       toast("E-mail ou senha invÃ¡lidos.");
       return;

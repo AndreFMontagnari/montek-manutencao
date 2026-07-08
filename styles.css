@@ -197,6 +197,22 @@ input, select, textarea {
   padding: 10px 11px;
   min-height: 40px;
 }
+.password-field {
+  display: grid;
+  grid-template-columns: 1fr 44px;
+  align-items: stretch;
+}
+.password-field input {
+  border-radius: 6px 0 0 6px;
+}
+.password-field button {
+  border: 1px solid var(--line);
+  border-left: 0;
+  border-radius: 0 6px 6px 0;
+  background: #f5eee4;
+  color: var(--text);
+  min-height: 40px;
+}
 textarea { resize: vertical; }
 .wide { grid-column: 1 / -1; }
 
