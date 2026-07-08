@@ -1,0 +1,43 @@
+MONTEK MANUTENCAO - APP PRONTO PARA INSTALAR NO CELULAR
+
+Este app agora e instalavel como PWA.
+
+Importante:
+O navegador nao instala PWA aberto como arquivo file://.
+Para aparecer a opcao "Instalar app", publique esta pasta em um endereco HTTPS.
+
+Pacote:
+Use a pasta montek-manutencao completa ou o arquivo montek-manutencao-pwa.zip.
+
+Opcoes simples:
+1. Subir a pasta montek-manutencao em uma hospedagem HTTPS.
+2. Usar Netlify, Vercel, GitHub Pages ou servidor da empresa.
+3. Abrir o link HTTPS no celular.
+
+Android:
+1. Abra o link no Google Chrome.
+2. Toque nos tres pontos.
+3. Toque em "Instalar app" ou "Adicionar a tela inicial".
+4. Confirme "Montek Manutencao".
+
+iPhone:
+1. Abra o link no Safari.
+2. Toque em Compartilhar.
+3. Toque em "Adicionar a Tela de Inicio".
+4. Confirme "Montek".
+
+Login inicial:
+admin@montek.local
+admin123
+
+Observacao:
+Os dados ficam salvos no navegador do aparelho. Use o botao de backup dentro do app para guardar uma copia em JSON.
+
+Checklist tecnico ja incluido:
+- manifest.webmanifest
+- service worker para modo offline
+- icones 192x192 e 512x512
+- suporte Android Chrome
+- suporte iPhone Safari via Adicionar a Tela de Inicio
+- botao "Instalar app" quando o navegador permitir
+- configuracao Netlify/_headers para publicar com os tipos corretos

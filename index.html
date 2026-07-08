@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Montek Manutenção</title>
+    <meta name="theme-color" content="#0f6b5f" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Montek" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <link rel="stylesheet" href="styles.css?v=3" />
+  </head>
+  <body>
+    <section class="login-screen" id="login-screen">
+      <form class="login-box" id="login-form">
+        <div class="brand login-brand">
+          <div class="brand-mark">M</div>
+          <div>
+            <strong>Montek</strong>
+            <span>Manutenção</span>
+          </div>
+        </div>
+        <label>E-mail<input name="email" type="email" value="admin@montek.local" required /></label>
+        <label>Senha<input name="senha" type="password" value="admin123" required /></label>
+        <button class="primary-action" type="submit">Entrar</button>
+        <p class="muted">Acesso inicial: admin@montek.local / admin123</p>
+      </form>
+    </section>
+
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">M</div>
+          <div>
+            <strong>Montek</strong>
+            <span>Manutenção</span>
+          </div>
+        </div>
+        <nav class="nav" aria-label="Principal">
+          <button class="nav-item active" data-view="dashboard">Início</button>
+          <button class="nav-item" data-view="clientes">Clientes</button>
+          <button class="nav-item" data-view="contratos">Contratos</button>
+          <button class="nav-item" data-view="equipamentos">Equipamentos</button>
+          <button class="nav-item" data-view="preventiva">Manutenção Preventiva</button>
+          <button class="nav-item" data-view="corretiva">Manutenção Corretiva</button>
+          <button class="nav-item" data-view="pagamentos">Pagamentos</button>
+          <button class="nav-item" data-view="relatorios">Relatórios</button>
+          <button class="nav-item" data-view="usuarios">Configurações</button>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Sistema de clientes e contratos</p>
+            <h1 id="page-title">Montek Manutenção</h1>
+          </div>
+          <div class="top-actions">
+            <button class="icon-button" id="backup-btn" title="Baixar backup">⇩</button>
+            <label class="icon-button file-action" title="Restaurar backup">
+              ⇧
+              <input id="restore-input" type="file" accept="application/json" />
+            </label>
+            <button class="primary-action install-action" id="install-app-btn" hidden>Instalar app</button>
+            <button class="primary-action" id="print-btn">Gerar PDF</button>
+            <button class="secondary-action" id="logout-btn">Sair</button>
+          </div>
+        </header>
+
+        <section class="view active" id="dashboard">
+          <div class="metrics" id="metrics"></div>
+          <div class="split">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Contratos vencendo</h2>
+                <span class="muted">Próximos 30 dias</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Cliente</th><th>Vencimento</th><th>Status</th></tr>
+                  </thead>
+                  <tbody id="expiring-contracts"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Agenda de manutenção</h2>
+                <span class="muted">Preventivas e corretivas abertas</span>
+              </div>
+              <div id="schedule-list" class="stack-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="clientes">
+          <section class="panel form-panel">
+            <div class="panel-head">
+              <h2>Cadastro de Clientes</h2>
+              <button class="secondary-action" data-reset="client-form">Limpar</button>
+            </div>
+            <form id="client-form" class="grid-form">
+              <input type="hidden" name="id" />
+              <label>Nome do Cliente / Igreja / Empresa<input name="nome" required /></label>
+              <label>CNPJ / CPF<input name="documento" /></label>
+              <label>Responsável<input name="responsavel" /></label>
+              <label>Telefone / WhatsApp<input name="telefone" /></label>
+              <label>E-mail<input name="email" type="email" /></label>
+              <label>Endereço completo<input name="endereco" /></label>
+              <label>Cidade / Estado<input name="cidadeEstado" /></label>
+              <label class="wide">Observações<textarea name="observacoes" rows="3"></textarea></label>
+              <button class="primary-action wide" type="submit">Salvar cliente</button>
+            </form>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Clientes cadastrados</h2>
+              <input class="search" data-search="clientes" placeholder="Buscar cliente" />
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Nome</th><th>Responsável</th><th>Telefone</th><th>Cidade</th><th></th></tr></thead><tbody id="clients-table"></tbody></table></div>
+          </section>
+        </section>
+
+        <section class="view" id="contratos">
+          <section class="panel form-panel">
+            <div class="panel-head">
+              <h2>Cadastro do Contrato</h2>
+              <button class="secondary-action" data-reset="contract-form">Limpar</button>
+            </div>
+            <form id="contract-form" class="grid-form">
+              <input type="hidden" name="id" />
+              <label>Cliente vinculado<select name="clienteId" required data-clients></select></label>
+              <label>Tipo de contrato<select name="tipo"><option>Preventiva</option><option>Corretiva</option><option>Preventiva + Corretiva</option></select></label>
+              <label>Plano contratado<select name="plano"><option>Essencial</option><option>Premium</option><option>Personalizado</option></select></label>
+              <label>Data de início<input name="inicio" type="date" /></label>
+              <label>Data de vencimento<input name="vencimento" type="date" /></label>
+              <label>Valor mensal<input name="valor" type="number" min="0" step="0.01" /></label>
+              <label>Forma de pagamento<input name="pagamento" /></label>
+              <label>Prazo de atendimento<input name="prazo" placeholder="Ex.: 24 horas" /></label>
+              <label>Status<select name="status"><option>Ativo</option><option>Vencido</option><option>Cancelado</option><option>Suspenso</option></select></label>
+              <button class="primary-action wide" type="submit">Salvar contrato</button>
+            </form>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2>Contratos</h2><input class="search" data-search="contratos" placeholder="Buscar contrato" /></div>
+            <div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Tipo</th><th>Plano</th><th>Vencimento</th><th>Status</th><th></th></tr></thead><tbody id="contracts-table"></tbody></table></div>
+          </section>
+        </section>
+
+        <section class="view" id="equipamentos">
+          <section class="panel form-panel">
+            <div class="panel-head"><h2>Equipamentos do Cliente</h2><button class="secondary-action" data-reset="equipment-form">Limpar</button></div>
+            <form id="equipment-form" class="grid-form">
+              <input type="hidden" name="id" />
+              <label>Cliente<select name="clienteId" required data-clients></select></label>
+              <label>Tipo de equipamento<select name="tipo"><option>Sino</option><option>Relógio de torre</option><option>Painel</option><option>Motor</option><option>Automação</option><option>Outro</option></select></label>
+              <label>Quantidade<input name="quantidade" type="number" min="1" value="1" /></label>
+              <label>Modelo / descrição<input name="modelo" /></label>
+              <label>Local instalado<input name="local" /></label>
+              <label>Data da instalação<input name="instalacao" type="date" /></label>
+              <label class="wide">Fotos do equipamento<input name="fotos" type="file" accept="image/*" multiple /></label>
+              <label class="wide">Observações técnicas<textarea name="observacoes" rows="3"></textarea></label>
+              <button class="primary-action wide" type="submit">Salvar equipamento</button>
+            </form>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2>Equipamentos</h2><input class="search" data-search="equipamentos" placeholder="Buscar equipamento" /></div>
+            <div id="equipment-list" class="card-grid"></div>
+          </section>
+        </section>
+
+        <section class="view" id="preventiva">
+          <section class="panel form-panel">
+            <div class="panel-head"><h2>Manutenção Preventiva</h2><button class="secondary-action" data-reset="preventive-form">Limpar</button></div>
+            <form id="preventive-form" class="grid-form">
+              <input type="hidden" name="id" />
+              <label>Cliente<select name="clienteId" required data-clients></select></label>
+              <label>Contrato<select name="contratoId" data-contracts></select></label>
+              <label>Equipamento<select name="equipamentoId" data-equipments></select></label>
+              <label>Data agendada<input name="data" type="date" /></label>
+              <label class="wide">Serviço previsto<textarea name="servico" rows="2"></textarea></label>
+              <fieldset class="wide checklist">
+                <legend>Checklist</legend>
+                <label><input type="checkbox" name="checklist" value="Lubrificação" /> Lubrificação</label>
+                <label><input type="checkbox" name="checklist" value="Ajuste mecânico" /> Ajuste mecânico</label>
+                <label><input type="checkbox" name="checklist" value="Teste elétrico" /> Teste elétrico</label>
+                <label><input type="checkbox" name="checklist" value="Verificação de cabos" /> Verificação de cabos</label>
+                <label><input type="checkbox" name="checklist" value="Teste de motor" /> Teste de motor</label>
+                <label><input type="checkbox" name="checklist" value="Limpeza" /> Limpeza</label>
+                <label><input type="checkbox" name="checklist" value="Pintura" /> Pintura</label>
+                <label><input type="checkbox" name="checklist" value="Relatório fotográfico" /> Relatório fotográfico</label>
+              </fieldset>
+              <label>Status<select name="status"><option>Agendada</option><option>Em andamento</option><option>Concluída</option></select></label>
+              <button class="primary-action wide" type="submit">Salvar preventiva</button>
+            </form>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2>Preventivas</h2><input class="search" data-search="preventivas" placeholder="Buscar preventiva" /></div>
+            <div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Equipamento</th><th>Data</th><th>Status</th><th></th></tr></thead><tbody id="preventive-table"></tbody></table></div>
+          </section>
+        </section>
+
+        <section class="view" id="corretiva">
+          <section class="panel form-panel">
+            <div class="panel-head"><h2>Manutenção Corretiva</h2><button class="secondary-action" data-reset="corrective-form">Limpar</button></div>
+            <form id="corrective-form" class="grid-form">
+              <input type="hidden" name="id" />
+              <label>Cliente<select name="clienteId" required data-clients></select></label>
+              <label>Equipamento<select name="equipamentoId" data-equipments></select></label>
+              <label>Urgência<select name="urgencia"><option>Baixa</option><option>Média</option><option>Alta</option></select></label>
+              <label>Data da solicitação<input name="data" type="date" /></label>
+              <label>Técnico responsável<input name="tecnico" /></label>
+              <label class="wide">Problema informado<textarea name="problema" rows="2"></textarea></label>
+              <label class="wide">Diagnóstico<textarea name="diagnostico" rows="2"></textarea></label>
+              <label class="wide">Peças utilizadas<textarea name="pecas" rows="2"></textarea></label>
+              <label class="wide">Serviço executado<textarea name="servico" rows="2"></textarea></label>
+              <label>Valor adicional<input name="valor" type="number" min="0" step="0.01" /></label>
+              <label>Status<select name="status"><option>Aberta</option><option>Em atendimento</option><option>Finalizada</option></select></label>
+              <button class="primary-action wide" type="submit">Salvar corretiva</button>
+            </form>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2>Corretivas</h2><input class="search" data-search="corretivas" placeholder="Buscar corretiva" /></div>
+            <div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Problema</th><th>Urgência</th><th>Status</th><th></th></tr></thead><tbody id="corrective-table"></tbody></table></div>
+          </section>
+        </section>
+
+        <section class="view" id="pagamentos">
+          <section class="panel form-panel">
+            <div class="panel-head"><h2>Controle de Pagamentos</h2><button class="secondary-action" data-reset="payment-form">Limpar</button></div>
+            <form id="payment-form" class="grid-form">
+              <input type="hidden" name="id" />
+              <label>Contrato<select name="contratoId" required data-contracts></select></label>
+              <label>Competência<input name="competencia" type="month" /></label>
+              <label>Valor<input name="valor" type="number" min="0" step="0.01" /></label>
+              <label>Vencimento<input name="vencimento" type="date" /></label>
+              <label>Data de pagamento<input name="pagamento" type="date" /></label>
+              <label>Status<select name="status"><option>Pendente</option><option>Pago</option><option>Atrasado</option></select></label>
+              <button class="primary-action wide" type="submit">Salvar pagamento</button>
+            </form>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2>Pagamentos</h2><input class="search" data-search="pagamentos" placeholder="Buscar pagamento" /></div>
+            <div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Competência</th><th>Valor</th><th>Status</th><th></th></tr></thead><tbody id="payments-table"></tbody></table></div>
+          </section>
+        </section>
+
+        <section class="view" id="relatorios">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Relatórios</h2>
+              <div class="report-actions">
+                <select id="report-type">
+                  <option value="cliente">Relatório do cliente</option>
+                  <option value="preventiva">Manutenção preventiva</option>
+                  <option value="corretiva">Manutenção corretiva</option>
+                  <option value="equipamento">Histórico por equipamento</option>
+                  <option value="ativos">Contratos ativos</option>
+                  <option value="vencendo">Contratos vencendo</option>
+                  <option value="financeiro">Financeiro mensal</option>
+                </select>
+                <button class="primary-action" id="generate-report">Gerar</button>
+              </div>
+            </div>
+            <div id="report-output" class="report-paper"></div>
+          </section>
+        </section>
+
+        <section class="view" id="usuarios">
+          <section class="panel form-panel">
+            <div class="panel-head"><h2>Usuários do Sistema</h2><button class="secondary-action" data-reset="user-form">Limpar</button></div>
+            <form id="user-form" class="grid-form">
+              <input type="hidden" name="id" />
+              <label>Nome<input name="nome" required /></label>
+              <label>E-mail<input name="email" type="email" /></label>
+              <label>Senha<input name="senha" type="password" /></label>
+              <label>Tipo de acesso<select name="perfil"><option>Administrador</option><option>Técnico</option><option>Financeiro</option><option>Cliente</option></select></label>
+              <label class="wide">Assinatura digital do cliente<canvas id="signature-pad" width="620" height="170"></canvas></label>
+              <div class="wide signature-actions">
+                <button type="button" class="secondary-action" id="clear-signature">Limpar assinatura</button>
+              </div>
+              <button class="primary-action wide" type="submit">Salvar usuário</button>
+            </form>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2>Acessos</h2><span class="muted">Administrador, técnico, financeiro e cliente</span></div>
+            <div class="table-wrap"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th></th></tr></thead><tbody id="users-table"></tbody></table></div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" role="status"></div>
+    <script src="app.js?v=3"></script>
+  </body>
+</html>
