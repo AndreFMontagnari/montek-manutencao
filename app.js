@@ -1,4 +1,4 @@
-const storageKey = "montek-manutencao-v1";
+﻿const storageKey = "montek-manutencao-v1";
 const todayISO = () => new Date().toISOString().slice(0, 10);
 const uid = () => globalThis.crypto?.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random());
 const money = value => Number(value || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -6,7 +6,7 @@ const dateBR = value => value ? new Date(`${value}T00:00:00`).toLocaleDateString
 
 const seed = {
   clientes: [
-    { id: uid(), nome: "Paróquia São José", documento: "12.345.678/0001-90", responsavel: "Marcos Almeida", telefone: "(11) 99999-0000", email: "contato@saojose.org", endereco: "Rua Central, 120", cidadeEstado: "Campinas / SP", observacoes: "Cliente demonstrativo para testes." }
+    { id: uid(), nome: "ParÃ³quia SÃ£o JosÃ©", documento: "12.345.678/0001-90", responsavel: "Marcos Almeida", telefone: "(11) 99999-0000", email: "contato@saojose.org", endereco: "Rua Central, 120", cidadeEstado: "Campinas / SP", observacoes: "Cliente demonstrativo para testes." }
   ],
   contratos: [],
   equipamentos: [],
@@ -15,7 +15,7 @@ const seed = {
   pagamentos: [],
   usuarios: [
     { id: uid(), nome: "Administrador", email: "admin@montek.local", senha: "admin123", perfil: "Administrador" },
-    { id: uid(), nome: "Técnico", email: "tecnico@montek.local", senha: "tecnico123", perfil: "Técnico" },
+    { id: uid(), nome: "TÃ©cnico", email: "tecnico@montek.local", senha: "tecnico123", perfil: "TÃ©cnico" },
     { id: uid(), nome: "Cliente Leitura", email: "cliente@montek.local", senha: "cliente123", perfil: "Cliente" }
   ]
 };
@@ -33,6 +33,12 @@ function load() {
   seed.usuarios.forEach(defaultUser => {
     if (!data.usuarios.some(user => user.email === defaultUser.email)) {
       data.usuarios.push(structuredClone(defaultUser));
+    }
+  });
+  const defaultClient = data.clientes?.[0];
+  data.usuarios.forEach(user => {
+    if (user.perfil === "Cliente" && !user.clienteId && defaultClient) {
+      user.clienteId = defaultClient.id;
     }
   });
   return data;
@@ -64,6 +70,67 @@ function currentUser() {
 
 function isReadOnly() {
   return currentUser()?.perfil === "Cliente";
+}
+
+function visibleClients() {
+  const user = currentUser();
+  if (user?.perfil === "Cliente" && user.clienteId) {
+    return db.clientes.filter(item => item.id === user.clienteId);
+  }
+  return db.clientes;
+}
+
+function visibleContracts() {
+  const user = currentUser();
+  if (user?.perfil === "Cliente" && user.clienteId) {
+    return db.contratos.filter(item => item.clienteId === user.clienteId);
+  }
+  return db.contratos;
+}
+
+function visibleEquipments() {
+  const user = currentUser();
+  if (user?.perfil === "Cliente" && user.clienteId) {
+    return db.equipamentos.filter(item => item.clienteId === user.clienteId);
+  }
+  return db.equipamentos;
+}
+
+function visiblePreventives() {
+  const user = currentUser();
+  if (user?.perfil === "Cliente" && user.clienteId) {
+    return db.preventivas.filter(item => item.clienteId === user.clienteId);
+  }
+  return db.preventivas;
+}
+
+function visibleCorrectives() {
+  const user = currentUser();
+  if (user?.perfil === "Cliente" && user.clienteId) {
+    return db.corretivas.filter(item => item.clienteId === user.clienteId);
+  }
+  return db.corretivas;
+}
+
+function visiblePayments() {
+  const user = currentUser();
+  if (user?.perfil === "Cliente" && user.clienteId) {
+    const contractIds = new Set(visibleContracts().map(item => item.id));
+    return db.pagamentos.filter(item => contractIds.has(item.contratoId));
+  }
+  return db.pagamentos;
+}
+
+function visibleCollection(collection) {
+  const visible = {
+    clientes: visibleClients,
+    contratos: visibleContracts,
+    equipamentos: visibleEquipments,
+    preventivas: visiblePreventives,
+    corretivas: visibleCorrectives,
+    pagamentos: visiblePayments
+  };
+  return visible[collection]?.() || db[collection];
 }
 
 function toast(message) {
@@ -138,13 +205,13 @@ function optionList(items, labelFn) {
 }
 
 function renderSelects() {
-  document.querySelectorAll("[data-clients]").forEach(select => select.innerHTML = optionList(db.clientes, item => item.nome));
-  document.querySelectorAll("[data-contracts]").forEach(select => select.innerHTML = optionList(db.contratos, item => `${getClient(item.clienteId)?.nome || "Cliente"} - ${item.plano || item.tipo}`));
-  document.querySelectorAll("[data-equipments]").forEach(select => select.innerHTML = optionList(db.equipamentos, item => `${getClient(item.clienteId)?.nome || "Cliente"} - ${item.tipo}`));
+  document.querySelectorAll("[data-clients]").forEach(select => select.innerHTML = optionList(visibleClients(), item => item.nome));
+  document.querySelectorAll("[data-contracts]").forEach(select => select.innerHTML = optionList(visibleContracts(), item => `${getClient(item.clienteId)?.nome || "Cliente"} - ${item.plano || item.tipo}`));
+  document.querySelectorAll("[data-equipments]").forEach(select => select.innerHTML = optionList(visibleEquipments(), item => `${getClient(item.clienteId)?.nome || "Cliente"} - ${item.tipo}`));
 }
 
 function statusClass(status) {
-  if (["Ativo", "Concluída", "Finalizada", "Pago"].includes(status)) return "ok";
+  if (["Ativo", "ConcluÃ­da", "Finalizada", "Pago"].includes(status)) return "ok";
   if (["Vencido", "Atrasado", "Alta"].includes(status)) return "danger";
   if (["Suspenso", "Em andamento", "Em atendimento", "Pendente"].includes(status)) return "warn";
   return "";
@@ -152,12 +219,12 @@ function statusClass(status) {
 
 function actionButtons(collection, formId, id) {
   if (isReadOnly()) return `<span class="muted">Somente leitura</span>`;
-  return `<div class="row-actions"><button class="mini-button" data-edit="${collection}:${formId}:${id}" title="Editar">✎</button><button class="mini-button delete" data-delete="${collection}:${id}" title="Excluir">×</button></div>`;
+  return `<div class="row-actions"><button class="mini-button" data-edit="${collection}:${formId}:${id}" title="Editar">âœŽ</button><button class="mini-button delete" data-delete="${collection}:${id}" title="Excluir">Ã—</button></div>`;
 }
 
 function filtered(collection) {
   const search = document.querySelector(`[data-search='${collection}']`)?.value.toLowerCase() || "";
-  return db[collection].filter(item => JSON.stringify(item).toLowerCase().includes(search));
+  return visibleCollection(collection).filter(item => JSON.stringify(item).toLowerCase().includes(search));
 }
 
 function renderTables() {
@@ -182,8 +249,8 @@ function renderTables() {
   `).join("") || emptyRow(5);
 
   document.getElementById("users-table").innerHTML = db.usuarios.map(item => `
-    <tr><td>${item.nome}</td><td>${item.email || "-"}</td><td>${item.perfil}</td><td>${actionButtons("usuarios", "user-form", item.id)}</td></tr>
-  `).join("") || emptyRow(4);
+    <tr><td>${item.nome}</td><td>${item.email || "-"}</td><td>${item.perfil}</td><td>${getClient(item.clienteId)?.nome || "-"}</td><td>${actionButtons("usuarios", "user-form", item.id)}</td></tr>
+  `).join("") || emptyRow(5);
 }
 
 function emptyRow(cols) {
@@ -205,66 +272,76 @@ function renderEquipment() {
 }
 
 function renderDashboard() {
-  const activeContracts = db.contratos.filter(item => item.status === "Ativo").length;
-  const openMaintenance = db.preventivas.filter(item => item.status !== "Concluída").length + db.corretivas.filter(item => item.status !== "Finalizada").length;
-  const pendingPayments = db.pagamentos.filter(item => item.status !== "Pago").reduce((sum, item) => sum + Number(item.valor || 0), 0);
-  const equipmentTotal = db.equipamentos.reduce((sum, item) => sum + Number(item.quantidade || 1), 0);
+  const clients = visibleClients();
+  const contracts = visibleContracts();
+  const equipments = visibleEquipments();
+  const preventives = visiblePreventives();
+  const correctives = visibleCorrectives();
+  const payments = visiblePayments();
+  const activeContracts = contracts.filter(item => item.status === "Ativo").length;
+  const openMaintenance = preventives.filter(item => item.status !== "Concluida" && item.status !== "Concluída").length + correctives.filter(item => item.status !== "Finalizada").length;
+  const pendingPayments = payments.filter(item => item.status !== "Pago").reduce((sum, item) => sum + Number(item.valor || 0), 0);
+  const equipmentTotal = equipments.reduce((sum, item) => sum + Number(item.quantidade || 1), 0);
 
   document.getElementById("metrics").innerHTML = [
-    ["Clientes", db.clientes.length],
+    ["Clientes", clients.length],
     ["Contratos ativos", activeContracts],
-    ["Manutenções abertas", openMaintenance],
+    ["Manutencoes abertas", openMaintenance],
     ["A receber", money(pendingPayments)],
     ["Equipamentos", equipmentTotal]
   ].map(([label, value]) => `<div class="metric"><span>${label}</span><strong>${value}</strong></div>`).join("");
 
   const limit = new Date();
   limit.setDate(limit.getDate() + 30);
-  const expiring = db.contratos.filter(item => item.vencimento && new Date(`${item.vencimento}T00:00:00`) <= limit);
+  const expiring = contracts.filter(item => item.vencimento && new Date(`${item.vencimento}T00:00:00`) <= limit);
   document.getElementById("expiring-contracts").innerHTML = expiring.map(item => `
     <tr><td>${getClient(item.clienteId)?.nome || "-"}</td><td>${dateBR(item.vencimento)}</td><td><span class="badge ${statusClass(item.status)}">${item.status}</span></td></tr>
   `).join("") || emptyRow(3);
 
   const schedule = [
-    ...db.preventivas.filter(item => item.status !== "Concluída").map(item => ({ tipo: "Preventiva", clienteId: item.clienteId, data: item.data, texto: item.servico, status: item.status })),
-    ...db.corretivas.filter(item => item.status !== "Finalizada").map(item => ({ tipo: "Corretiva", clienteId: item.clienteId, data: item.data, texto: item.problema, status: item.status }))
+    ...preventives.filter(item => item.status !== "Concluida" && item.status !== "Concluída").map(item => ({ tipo: "Preventiva", clienteId: item.clienteId, data: item.data, texto: item.servico, status: item.status })),
+    ...correctives.filter(item => item.status !== "Finalizada").map(item => ({ tipo: "Corretiva", clienteId: item.clienteId, data: item.data, texto: item.problema, status: item.status }))
   ].sort((a, b) => (a.data || "").localeCompare(b.data || ""));
 
   document.getElementById("schedule-list").innerHTML = schedule.map(item => `
-    <div class="stack-item"><strong>${item.tipo} - ${getClient(item.clienteId)?.nome || "-"}</strong><span class="muted">${dateBR(item.data)} • ${item.status}</span><p>${item.texto || ""}</p></div>
-  `).join("") || `<p class="muted">Nenhuma manutenção aberta.</p>`;
+    <div class="stack-item"><strong>${item.tipo} - ${getClient(item.clienteId)?.nome || "-"}</strong><span class="muted">${dateBR(item.data)} - ${item.status}</span><p>${item.texto || ""}</p></div>
+  `).join("") || `<p class="muted">Nenhuma manutencao aberta.</p>`;
 }
-
 function renderReport() {
   const type = document.getElementById("report-type").value;
   const title = document.querySelector(`#report-type option[value='${type}']`).textContent;
   let body = "";
+  const clients = visibleClients();
+  const contracts = visibleContracts();
+  const equipments = visibleEquipments();
+  const preventives = visiblePreventives();
+  const correctives = visibleCorrectives();
+  const payments = visiblePayments();
 
   if (type === "cliente") {
-    body = db.clientes.map(client => `
+    body = clients.map(client => `
       <div class="report-section"><h4>${client.nome}</h4><p>${client.responsavel || "-"} | ${client.telefone || "-"} | ${client.cidadeEstado || "-"}</p><p>${client.observacoes || ""}</p></div>
     `).join("");
   }
-  if (type === "preventiva") body = reportTable(["Cliente", "Equipamento", "Data", "Status"], db.preventivas.map(item => [getClient(item.clienteId)?.nome || "-", getEquipment(item.equipamentoId)?.tipo || "-", dateBR(item.data), item.status]));
-  if (type === "corretiva") body = reportTable(["Cliente", "Problema", "Urgência", "Status"], db.corretivas.map(item => [getClient(item.clienteId)?.nome || "-", item.problema || "-", item.urgencia, item.status]));
-  if (type === "equipamento") body = reportTable(["Cliente", "Equipamento", "Modelo", "Local"], db.equipamentos.map(item => [getClient(item.clienteId)?.nome || "-", item.tipo, item.modelo || "-", item.local || "-"]));
-  if (type === "ativos") body = reportTable(["Cliente", "Plano", "Valor", "Vencimento"], db.contratos.filter(item => item.status === "Ativo").map(item => [getClient(item.clienteId)?.nome || "-", item.plano, money(item.valor), dateBR(item.vencimento)]));
+  if (type === "preventiva") body = reportTable(["Cliente", "Equipamento", "Data", "Status"], preventives.map(item => [getClient(item.clienteId)?.nome || "-", getEquipment(item.equipamentoId)?.tipo || "-", dateBR(item.data), item.status]));
+  if (type === "corretiva") body = reportTable(["Cliente", "Problema", "Urgencia", "Status"], correctives.map(item => [getClient(item.clienteId)?.nome || "-", item.problema || "-", item.urgencia, item.status]));
+  if (type === "equipamento") body = reportTable(["Cliente", "Equipamento", "Modelo", "Local"], equipments.map(item => [getClient(item.clienteId)?.nome || "-", item.tipo, item.modelo || "-", item.local || "-"]));
+  if (type === "ativos") body = reportTable(["Cliente", "Plano", "Valor", "Vencimento"], contracts.filter(item => item.status === "Ativo").map(item => [getClient(item.clienteId)?.nome || "-", item.plano, money(item.valor), dateBR(item.vencimento)]));
   if (type === "vencendo") {
     const limit = new Date();
     limit.setDate(limit.getDate() + 30);
-    body = reportTable(["Cliente", "Tipo", "Plano", "Vencimento"], db.contratos.filter(item => item.vencimento && new Date(`${item.vencimento}T00:00:00`) <= limit).map(item => [getClient(item.clienteId)?.nome || "-", item.tipo, item.plano, dateBR(item.vencimento)]));
+    body = reportTable(["Cliente", "Tipo", "Plano", "Vencimento"], contracts.filter(item => item.vencimento && new Date(`${item.vencimento}T00:00:00`) <= limit).map(item => [getClient(item.clienteId)?.nome || "-", item.tipo, item.plano, dateBR(item.vencimento)]));
   }
   if (type === "financeiro") {
-    const total = db.pagamentos.reduce((sum, item) => sum + Number(item.valor || 0), 0);
-    const paid = db.pagamentos.filter(item => item.status === "Pago").reduce((sum, item) => sum + Number(item.valor || 0), 0);
-    body = `<p><strong>Total lançado:</strong> ${money(total)}</p><p><strong>Total pago:</strong> ${money(paid)}</p>` + reportTable(["Cliente", "Competência", "Valor", "Status"], db.pagamentos.map(item => [contractClientName(item.contratoId), item.competencia || "-", money(item.valor), item.status]));
+    const total = payments.reduce((sum, item) => sum + Number(item.valor || 0), 0);
+    const paid = payments.filter(item => item.status === "Pago").reduce((sum, item) => sum + Number(item.valor || 0), 0);
+    body = `<p><strong>Total lancado:</strong> ${money(total)}</p><p><strong>Total pago:</strong> ${money(paid)}</p>` + reportTable(["Cliente", "Competencia", "Valor", "Status"], payments.map(item => [contractClientName(item.contratoId), item.competencia || "-", money(item.valor), item.status]));
   }
 
-  document.getElementById("report-output").innerHTML = `<h3>${title}</h3><p class="muted">Montek Manutenção • Gerado em ${new Date().toLocaleDateString("pt-BR")}</p>${body || "<p>Nenhum dado disponível.</p>"}`;
+  document.getElementById("report-output").innerHTML = `<h3>${title}</h3><p class="muted">Montek Manutencao - Gerado em ${new Date().toLocaleDateString("pt-BR")}</p>${body || "<p>Nenhum dado disponivel.</p>"}`;
 }
-
 function reportTable(headers, rows) {
-  if (!rows.length) return "<p>Nenhum dado disponível.</p>";
+  if (!rows.length) return "<p>Nenhum dado disponÃ­vel.</p>";
   return `<div class="table-wrap"><table><thead><tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(row => `<tr>${row.map(col => `<td>${col}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 
@@ -282,7 +359,7 @@ function setupForms() {
     const data = formToObject(event.target);
     const user = db.usuarios.find(item => item.email === data.email && item.senha === data.senha);
     if (!user) {
-      toast("E-mail ou senha inválidos.");
+      toast("E-mail ou senha invÃ¡lidos.");
       return;
     }
     sessionStorage.setItem("montek-session", "ok");
@@ -343,7 +420,7 @@ function setupForms() {
     upsert("usuarios", data);
     event.target.reset();
     clearSignature();
-    toast("Usuário salvo.");
+    toast("UsuÃ¡rio salvo.");
   });
 }
 
@@ -496,7 +573,7 @@ renderAll();
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js").catch(() => {
-      toast("Modo instalável indisponível neste navegador.");
+      toast("Modo instalÃ¡vel indisponÃ­vel neste navegador.");
     });
   });
 }
@@ -512,3 +589,6 @@ window.addEventListener("appinstalled", () => {
   document.getElementById("install-app-btn").hidden = true;
   toast("App instalado com sucesso.");
 });
+
+
+

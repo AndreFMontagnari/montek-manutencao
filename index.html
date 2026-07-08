@@ -12,7 +12,7 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icons/icon-192.png" />
-    <link rel="stylesheet" href="styles.css?v=4" />
+    <link rel="stylesheet" href="styles.css?v=5" />
   </head>
   <body>
     <section class="login-screen" id="login-screen">
@@ -280,6 +280,7 @@
               <label>E-mail<input name="email" type="email" /></label>
               <label>Senha<input name="senha" type="password" /></label>
               <label>Tipo de acesso<select name="perfil"><option>Administrador</option><option>Técnico</option><option>Financeiro</option><option>Cliente</option></select></label>
+              <label>Cliente vinculado<select name="clienteId" data-clients></select></label>
               <label class="wide">Assinatura digital do cliente<canvas id="signature-pad" width="620" height="170"></canvas></label>
               <div class="wide signature-actions">
                 <button type="button" class="secondary-action" id="clear-signature">Limpar assinatura</button>
@@ -289,13 +290,13 @@
           </section>
           <section class="panel">
             <div class="panel-head"><h2>Acessos</h2><span class="muted">Administrador, técnico, financeiro e cliente</span></div>
-            <div class="table-wrap"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th></th></tr></thead><tbody id="users-table"></tbody></table></div>
+            <div class="table-wrap"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Cliente</th><th></th></tr></thead><tbody id="users-table"></tbody></table></div>
           </section>
         </section>
       </main>
     </div>
 
     <div id="toast" role="status"></div>
-    <script src="app.js?v=4"></script>
+    <script src="app.js?v=5"></script>
   </body>
 </html>
